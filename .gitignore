@@ -1,0 +1,8 @@
+theme.json
+theme.json.tmp
+*.bak
+*.exe
+*.pdb
+*.log
+*.zip
+.vs/
