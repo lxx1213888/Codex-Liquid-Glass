@@ -1,4 +1,9 @@
 function mountGlass(standalone){
+  // 智能伙伴与主窗口共用入口，浮窗必须保持透明。
+  if(!standalone){
+    const route=new URLSearchParams(location.search).get('initialRoute')||''
+    if(/^\/avatar-overlay(?:[/?#]|$)/.test(route)||document.querySelector('#root [data-avatar-overlay-content-frame]'))return
+  }
   if(window.__liquidUpdate){
     window.__codexGlassMessage?.('{"ready":true}')
     return

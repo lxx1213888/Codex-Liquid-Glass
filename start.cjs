@@ -70,6 +70,11 @@ function openPanel(){
     spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore'})
   child.unref()
 }
+function isGlassPage(page){
+  if(page.type!=='page'||!/^app:\/\/-\/index\.html(?:[?#]|$)/.test(page.url))return false
+  const route=new URL(page.url).searchParams.get('initialRoute')||''
+  return !/^\/avatar-overlay(?:[/?#]|$)/.test(route)
+}
 function connect(page){
   const ws=new WebSocket(page.webSocketDebuggerUrl)
   let id=0
@@ -132,7 +137,7 @@ async function main(){
       const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2500)})
       const pages=await response.json()
       for(const page of pages){
-        if(page.type==='page'&&/^app:\/\/-\/index\.html(?:[?#]|$)/.test(page.url)&&!clients.has(page.id)) connect(page)
+        if(!clients.has(page.id)&&isGlassPage(page)) connect(page)
       }
       misses=0
     } catch {misses++}
